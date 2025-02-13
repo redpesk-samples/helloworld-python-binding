@@ -6,7 +6,7 @@ Release: 0%{?dist}
 Summary:  A package for the HelloWorld Binding in Python3
 
 License: Apache 2.0
-URL: http://git.ovh.iot/redpesk/redpesk-samples/helloworld-python-binding.git
+URL: https://github.com/redpesk-samples/helloworld-python-binding.git
 Source0: %{name}-%{version}.tar.gz
 
 BuildRequires:  python3
@@ -14,7 +14,7 @@ BuildRequires:  python3-setuptools
 BuildRequires:  python3-rpm-macros
 
 Requires:       python3-devel
-Requires:       afb-libpython
+Requires:       libafb-python
 Requires:       afb-ui-devtools
 
 %description

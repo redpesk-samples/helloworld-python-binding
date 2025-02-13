@@ -3,181 +3,89 @@
 <img src="docs/images/logo_fish+redpesk.svg" height="100">
 <img src="docs/images/logo_python.svg" height="100">
 
-A python version of helloworld-binding example, implemented in a redpesk context
+A Python version of helloworld-binding example, demonstrating how [https://github.com/redpesk-common/afb-libpython](afb-libpython) can be used to implement an AFB binding in Python.
 
+## Exposed API and verbs
 
+The "helloworld" binding exposes an API called `helloworld` with the following verbs:
+- `ping`: takes no argument and returns a "pong" message
+- `testargs`: takes one JSON argument and tests its internal structure
 
-## Pre-requisites
+## Run the binding in a non-embedded environment
 
-To follow this tutorial without inconvenience, you have to get the following tools ready to use:
+Since this helloworld binding is not connected to real hardware, it can be run and tested on a Linux workstation.
 
-- wget
+In order to do so, you will need to install `afb-libpython`. It is available in redpesk SDK.
 
-- tar
+Please follow first the [SDK installation documentation](https://docs.redpesk.bzh/docs/en/master/getting_started/rp_cli_quickstart/quickstart/quick-installation.html) if you have not done so before, and if your platform is supported.
 
-- ssh
+Install then Python bindings on your platform thanks to your distribution's tools: e.g. `sudo apt install libafb-python`.
 
-- qemu (more details at a later stage)
+You should then be able to run `helloworld-binding` with:
+```python3 helloworld_python_binding/helloworld-binding.py```
 
-Moreover, in order to use redpesk services, you must register [here](https://community-app.redpesk.bzh/signup) ! You can either use a GitHub or a GitLab account.
+## RPM Build
 
-## Build
-
-The aim of this part is to create a package which contained the helloworld-python-binding application.
+The aim of this part is to create a package which contains the helloworld-python-binding application.
 
 ### Specfile
 
-In order to correctly build an RPM package in the redpesk context, your project should contain a specfile.  
+In order to correctly build an RPM package in the redpesk context, your project should contain a specfile.
 The helloworld-python-binding specfile can be found at the following path:
-[conf.d/packaging/helloworld-python-binding.spec](conf.d/packaging/helloworld-python-binding.spec).  
-This specfile will be used by redpesk to describe how to build your helloworld binding application. The resulting build produces an helloworld widget that is embedded in a RPM.  
+[conf.d/packaging/helloworld-python-binding.spec](conf.d/packaging/helloworld-python-binding.spec).
+This specfile will be used by redpesk to describe how to build your helloworld binding application. The resulting build produces a helloworld widget that is embedded in a RPM.
 Please read the [documentation](https://docs.redpesk.bzh/) to correctly create and set your redpesk project and application set up.
 
 ## Deploy on a board
 
-Now that an helloworld-python-binding package have been generated thanks to redpesk, let's see how to install it on a board.  
-Since redpesk support cross-compilation, we can use either a x86_64 or aarch64 board to get your package installed in.  
+Now that a helloworld-python-binding package has been generated thanks to redpesk, let's see how to install it on a board.
+Since redpesk supports cross-compilation, you can use either an x86_64 or an aarch64 board to get your package installed in.
 During this part, one case will be studied:
 
 - Emulated x86_64 board: **qemu-x86_64**
 
-If you want to use the helloworld-python-binding in an embedded aarch64 context, but do not have a real board, an other tutorial is present at the following [path](https://docs.redpesk.bzh/docs/en/master/redpesk-os/boards/docs/boards/qemu.html#launch-a-aarch64-image).
+If you want to use the helloworld-python-binding in an embedded aarch64 context, but do not have a real board, another tutorial is present at the following [path](https://docs.redpesk.bzh/docs/en/master/redpesk-os/boards/docs/boards/qemu.html#launch-a-aarch64-image).
 
-## Booting a redpesk image with Qemu
+### QEMU installation and configuration
 
-Launch a x86\_64 image
+Please refer to the [official documentation](https://docs.redpesk.bzh/docs/en/master/download/boards/docs/boards/qemu.html) to download a redpesk image and run it through QEMU.
 
-Documentation can be found at : https://docs.redpesk.bzh/docs/en/master/redpesk-os/boards/docs/boards/qemu.html
+### redpesk factory application setup
 
-## Prerequisites
+In order to use redpesk factory, you will need an account on our free instance: https://community-app.redpesk.bzh
 
-### OVMF
+You can then follow [the guide from the documentation](https://docs.redpesk.bzh/docs/en/master/getting_started/ci-build/docs/ci-build.html) that explains how to add an application.
 
-OVMF is a port of Intel’s Tianocore firmware to the qemu virtual machine.
+Use the provided [specfile](conf.d/packaging/helloworld-python-binding.spec) and it should be able to build an RPM package of helloworld-binding ready to be installed on your board.
 
-Ubuntu
+### Package deployment
 
-    sudo apt-get install qemu-kvm ovmf
-    
+Refer to the [official documentation](https://docs.redpesk.bzh/docs/en/master/getting_started/docs/deployment.html) that explains how to add a new RPM repository that contains your package to the board.
 
-Fedora
-
-    sudo dnf install qemu-kvm edk2-ovmf
-    
-
-OpenSUSE
-
-    sudo zypper install qemu-edk2 qemu-kvm ovmf
-    
-
----
-### Download the x86\_64 image
-
-Create a directory to download the image:
-
-    mkdir ~/redpeskimage
-    cd ~/redpeskimage
-    
-
-Then download the latest redpesk OS image with this command:
-
-    wget -r -nd -nc --no-parent -A "redpesk*smack*" 'https://download.redpesk.bzh/redpesk-lts/arz-1.1-update/images/smack/minimal/x86_64/generic/'
-    
-
-See [Download Images](https://docs.redpesk.bzh/docs/en/master/redpesk-os/hardware-support/docs/boards/download-images.html) section for link details.
-
-### Control the image integrity
-
-Before doing anything, please control the integrity of the downloaded redpesk image. Example:
-
-    sha256sum -c redpesk*.tar.xz.sha256
-    redpesk*x86_64*.tar.xz: OK
-    
-
-### Extract the image
-
-    tar xJf redpesk*.tar.xz
-    
----
-### Launch the Qemu
-
-    PORT_SSH=3333
-    # For Ubuntu
-    OVMF="/usr/share/qemu/OVMF.fd"
-    # Uncomment/change for Fedora
-    #OVMF="/usr/share/OVMF/OVMF_CODE.fd"
-    
-    ~/redpeskimage$ qemu-system-x86_64 \
-        -hda "Redpesk-OS.img" \
-        -enable-kvm -m 2048 \
-        -cpu kvm64 \
-        -cpu qemu64,+ssse3,+sse4.1,+sse4.2,+popcnt \
-        -smp 4 \
-        -vga virtio \
-        -device virtio-rng-pci \
-        -serial mon:stdio \
-        -serial null \
-        -soundhw hda \
-        -net nic \
-        -net user,hostfwd=tcp::$PORT_SSH-:22 \
-        -bios $OVMF
-    
-
-Wait! It is booting…
-
----
-
-### Connect to the qemu over SSH
-
-You can access your emulated board with the following command:
-
-    ssh -p $PORT_SSH root@localhost
-    
-
-> _NOTE: Default root password is: `root`._
-
-## Installing your package
-
-Once you get in your redpesk image, you can proceed to the package download and installation.
-
-### Download the RPM application :
-
-(*at the moment and for this example, it is helloworld-python-binding-0.0.0+20230515+110515+0+gee46976-0.helloworld.python.binding_300fc02b.rparz_1.3.x86_64.rpm*)
-
-    [root@localhost ~] wget --no-check-certificate https://distro-app-next.lorient.iot/kbuild/work/tasks/4244/114244/helloworld-python-binding-0.0.0+20230515+110515+0+gee46976-0.helloworld.python.binding_300fc02b.rparz_1.3.x86_64.rpm
-
-### And run the installation of the application
-
-    [root@localhost ~] dnf install helloworld-python-binding-0.0.0+20230515+110515+0+gee46976-0.helloworld.python.binding_300fc02b.rparz_1.3.x86_64.rpm
-    
-
----
+Once the repository has been added, the package can be installed with `sudo dnf install helloworld-python-binding`
 
 ## Run the binding
-```js
-[root@localhost ~] python3.6 /usr/lib/python3.6/site-packages/helloworld_python_binding/helloworld-binding.py
-Entering Python module initialization function PyInit__afbpyglue
+```bash
+$ python3.6 /usr/lib/python3.6/site-packages/helloworld_python_binding/helloworld-binding.py
+Entering Python module initialization function PyInit_libafb
    NOTICE: Entering binder mainloop
-   NOTICE: loopBinderCb=helloworld-python
+   NOTICE: loop_binder_cb=helloworld-python
 ```
 ---
 
-## Use the binding with Command Line
+## Use the binding on the command line
 ### PING Test
 In another terminal, via ssh, you can access to its verb **ping** which belong to its api **helloworld** thanks to a HTTP or websocket request sent to the port `1234` such as follow
 
-> _tip: for a better display of the request response, install jq with: `dnf install jq` and use it with `| jq` like in the following command_
+> _tip: for a better display of the request response, install jq (e.g. with: `dnf install jq`) and use it with `| jq` like in the following command_
 
 ```
-  [root@localhost ~] curl -H "Content-Type: application/json" http://localhost:1234/api/helloworld/ping | jq
+$ curl -s http://localhost:1234/api/helloworld/ping | jq
 ```
 
 You should get the following answer from the request
 
 ```bash
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-100    83  100       83 0     0  41500      0 --:--:-- --:--:-- --:--:-- 41500
 {
   "jtype": "afb-reply",
   "request": {
@@ -193,10 +101,7 @@ You should get the following answer from the request
 ### Arguments Test {"cezam" : "open"}
 
 ```bash
-[root@localhost ~] curl -H "Content-Type: application/json" http://localhost:1234/api/helloworld/testargs -d '{"cezam" : "open"}' | jq
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-100   109  100    91  100    18  45500   9000 --:--:-- --:--:-- --:--:-- 54500
+$ curl -s -H "Content-Type: application/json" http://localhost:1234/api/helloworld/testargs -d '{"cezam" : "open"}' | jq
 {
   "jtype": "afb-reply",
   "request": {
@@ -209,7 +114,8 @@ You should get the following answer from the request
 }
 ```
 ---
-## Use the binding with Web UI interface & our Binder Devtool
+## Use the binding with Binder Devtool's web interface
+
 In another terminal, set the port forwarding with ssh
 
     ssh -L 1234:localhost:1234 root@localhost
