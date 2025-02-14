@@ -29,28 +29,28 @@
     https://www.gnu.org/licenses/gpl-3.0.html.
     $RP_END_LICENSE$
 """
+
 from setuptools import setup, find_packages
 
-REQUIRES = [
-  'afb-libpython',
-  'coverage'
-]
+REQUIRES = ["coverage"]
 
-setup(name = "helloworld-python-binding",
-      version = "1.0.0",
-      description = 'A package for the HelloWorld Binding in Python3',
-      classifiers=[
-          'Development Status :: 3 - Alpha',
-          'License :: OSI Approved :: GNU General Public License v3 (GPLv3)',
-          'Programming Language :: Python :: 3.6',
-          'Topic :: Internet :: WWW/HTTP :: WSGI :: Server',
-      ],
-      author = 'Salma Raiss',
-      author_email = 'salma.raiss@iot.bzh',
-      url = 'http://git.ovh.iot/redpesk/redpesk-samples/helloworld-python-binding.git',
-      license = 'GPLv3',
-      packages = find_packages(),
-      include_package_data=True,
-      python_requires = ' >= 3.6',
-      install_requires = REQUIRES,
-      zip_safe = False)
+setup(
+    name="helloworld-python-binding",
+    version="1.0.0",
+    description="A package for the HelloWorld Binding in Python3",
+    classifiers=[
+        "Development Status :: 3 - Alpha",
+        "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+        "Programming Language :: Python :: 3.6",
+        "Topic :: Internet :: WWW/HTTP :: WSGI :: Server",
+    ],
+    author="Salma Raiss",
+    author_email="salma.raiss@iot.bzh",
+    url="https:///github.com/redpesk-samples/helloworld-python-binding.git",
+    license="GPLv3",
+    packages=find_packages(),
+    include_package_data=True,
+    python_requires=" >= 3.6",
+    install_requires=REQUIRES,
+    zip_safe=False,
+)
