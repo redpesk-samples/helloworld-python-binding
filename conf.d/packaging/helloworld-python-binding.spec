@@ -14,7 +14,7 @@ BuildRequires:  python3-setuptools
 BuildRequires:  python3-rpm-macros
 
 Requires:       python3-devel
-Requires:       libafb-python
+Requires:       afb-libpython
 Requires:       afb-ui-devtools
 
 %description
