@@ -1,8 +1,8 @@
 %global debug_package %{nil}
 
 Name: helloworld-python-binding
-Version: 0.0.0
-Release: 0%{?dist}
+Version: 1.0.0
+Release: 1%{?dist}
 Summary:  A package for the HelloWorld Binding in Python3
 
 License: Apache 2.0
