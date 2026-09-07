@@ -1,1 +1,0 @@
-# A python version of helloworld-binding binding example, implemented in a redpesk context

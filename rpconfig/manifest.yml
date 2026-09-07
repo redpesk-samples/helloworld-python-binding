@@ -1,0 +1,18 @@
+%YAML 1.2
+---
+# .rpconfig/manifest.yml documentation: https://docs.redpesk.bzh/docs/en/master/developer-guides/manifest.yml.html
+rp-manifest: 1
+id: helloworld-python-binding
+version: 2.0.0
+description: Provides the Python equivalent of the helloworld AFB service
+author: Ronan Le Martret <ronan.lemartret@iot.bzh>
+license: APL2.0
+
+targets:
+  - target: main
+    content:
+      type: application/vnd.redpesk.native
+      src: bin/helloworld-python-binding
+    provided-api:
+      - name: helloworld
+        value: ws

@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "helloworld-python-binding",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "helloworld_python_binding",
+            "args": ["--port", "1234", "-vvv"],
+            "console": "integratedTerminal"
+        }
+    ]
+}

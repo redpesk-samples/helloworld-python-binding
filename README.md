@@ -1,127 +1,89 @@
 # helloworld-python-binding
 
-<img src="docs/images/logo_fish+redpesk.svg" height="100">
-<img src="docs/images/logo_python.svg" height="100">
+Python implementation of the redpesk `helloworld-binding` sample using
+[`afb-libpython`](https://github.com/redpesk-common/afb-libpython).
 
-A Python version of helloworld-binding example, demonstrating how [https://github.com/redpesk-common/afb-libpython](afb-libpython) can be used to implement an AFB binding in Python.
+The application contract is aligned with the C and Rust projects:
 
-## Exposed API and verbs
+- API: `helloworld`
+- verbs: `info`, `hello`, `sum`
+- event: `helloworld/verb_called`
+- automatic subscription of the calling client/session before each event push
+- equivalent `hello` formatting and 99-byte reply limit
+- equivalent `sum` validation and signed 64-bit wrapping semantics
 
-The "helloworld" binding exposes an API called `helloworld` with the following verbs:
-- `ping`: takes no argument and returns a "pong" message
-- `testargs`: takes one JSON argument and tests its internal structure
+`afb-libpython` creates an `info` verb automatically from the API and verb
+metadata. Consequently this project does not register an explicit `info`
+callback: doing so would make `afb-libpython` reject the API because `info`
+already exists. This is the only intentional API-description difference from
+the C/Rust implementations: `afb-libpython` owns the generated `info` payload.
 
-## Run the binding in a non-embedded environment
+## Dependencies
 
-Since this helloworld binding is not connected to real hardware, it can be run and tested on a Linux workstation.
-
-In order to do so, you will need to install `afb-libpython`. It is available in redpesk SDK.
-
-Please follow first the [SDK installation documentation](https://docs.redpesk.bzh/docs/en/master/getting_started/rp_cli_quickstart/quickstart/quick-installation.html) if you have not done so before, and if your platform is supported.
-
-Install then Python bindings on your platform thanks to your distribution's tools: e.g. `sudo apt install libafb-python`.
-
-You should then be able to run `helloworld-binding` with:
-```python3 helloworld_python_binding/helloworld-binding.py```
-
-## RPM Build
-
-The aim of this part is to create a package which contains the helloworld-python-binding application.
-
-### Specfile
-
-In order to correctly build an RPM package in the redpesk context, your project should contain a specfile.
-The helloworld-python-binding specfile can be found at the following path:
-[conf.d/packaging/helloworld-python-binding.spec](conf.d/packaging/helloworld-python-binding.spec).
-This specfile will be used by redpesk to describe how to build your helloworld binding application. The resulting build produces a helloworld widget that is embedded in a RPM.
-Please read the [documentation](https://docs.redpesk.bzh/) to correctly create and set your redpesk project and application set up.
-
-## Deploy on a board
-
-Now that a helloworld-python-binding package has been generated thanks to redpesk, let's see how to install it on a board.
-Since redpesk supports cross-compilation, you can use either an x86_64 or an aarch64 board to get your package installed in.
-During this part, one case will be studied:
-
-- Emulated x86_64 board: **qemu-x86_64**
-
-If you want to use the helloworld-python-binding in an embedded aarch64 context, but do not have a real board, another tutorial is present at the following [path](https://docs.redpesk.bzh/docs/en/master/redpesk-os/boards/docs/boards/qemu.html#launch-a-aarch64-image).
-
-### QEMU installation and configuration
-
-Please refer to the [official documentation](https://docs.redpesk.bzh/docs/en/master/download/boards/docs/boards/qemu.html) to download a redpesk image and run it through QEMU.
-
-### redpesk factory application setup
-
-In order to use redpesk factory, you will need an account on our free instance: https://community-app.redpesk.bzh
-
-You can then follow [the guide from the documentation](https://docs.redpesk.bzh/docs/en/master/getting_started/ci-build/docs/ci-build.html) that explains how to add an application.
-
-Use the provided [specfile](conf.d/packaging/helloworld-python-binding.spec) and it should be able to build an RPM package of helloworld-binding ready to be installed on your board.
-
-### Package deployment
-
-Refer to the [official documentation](https://docs.redpesk.bzh/docs/en/master/getting_started/docs/deployment.html) that explains how to add a new RPM repository that contains your package to the board.
-
-Once the repository has been added, the package can be installed with `sudo dnf install helloworld-python-binding`
-
-## Run the binding
-```bash
-$ python3.6 /usr/lib/python3.6/site-packages/helloworld_python_binding/helloworld-binding.py
-Entering Python module initialization function PyInit_libafb
-   NOTICE: Entering binder mainloop
-   NOTICE: loop_binder_cb=helloworld-python
-```
----
-
-## Use the binding on the command line
-### PING Test
-In another terminal, via ssh, you can access to its verb **ping** which belong to its api **helloworld** thanks to a HTTP or websocket request sent to the port `1234` such as follow
-
-> _tip: for a better display of the request response, install jq (e.g. with: `dnf install jq`) and use it with `| jq` like in the following command_
-
-```
-$ curl -s http://localhost:1234/api/helloworld/ping | jq
-```
-
-You should get the following answer from the request
+On a redpesk SDK or target:
 
 ```bash
-{
-  "jtype": "afb-reply",
-  "request": {
-    "status": "success",
-    "code": 0
-  },
-  "response": {
-    "pong": 1
-  }
-}
+sudo dnf install python3 afb-libpython
 ```
 
-### Arguments Test {"cezam" : "open"}
+For functional tests, the same packages are sufficient; the test client also
+uses `libafb` from `afb-libpython`.
+
+## Run from the source tree
 
 ```bash
-$ curl -s -H "Content-Type: application/json" http://localhost:1234/api/helloworld/testargs -d '{"cezam" : "open"}' | jq
-{
-  "jtype": "afb-reply",
-  "request": {
-    "status": "success",
-    "code": 0
-  },
-  "response": {
-    "code": 123456789
-  }
-}
+./bin/helloworld-python-binding --port 1234 -vvv
 ```
----
-## Use the binding with Binder Devtool's web interface
 
-In another terminal, set the port forwarding with ssh
+or:
 
-    ssh -L 1234:localhost:1234 root@localhost
-    
-Then with your favorite web browser, access the Web UI with this url :
+```bash
+python3 -m helloworld_python_binding --port 1234 -vvv
+```
 
-    localhost:1234/devtools
+The port can also be selected with the `PORT` environment variable.
 
-![](docs/images/binder_devtools.gif)
+Example calls:
+
+```bash
+afb-client -H localhost:1234/api helloworld hello
+afb-client -H localhost:1234/api helloworld hello Python
+afb-client -H localhost:1234/api helloworld sum '[1,2,3,4]'
+afb-client -H localhost:1234/api helloworld info
+```
+
+Expected results include `Hello world!`, `Hello Python!`, and `10`.
+Calls to `hello` and `sum` also push `helloworld/verb_called` with the called
+verb name as event payload.
+
+## Tests
+
+The functional test starts the Python binding in a child process, imports its
+`helloworld` API over AFB TCP from a second `libafb` binder, and exercises the
+same `hello`/`sum` cases as the C/Rust projects plus the generated `info` verb.
+
+```bash
+./tests/run.sh
+```
+
+TAP output, as used by redtest:
+
+```bash
+python3 tests/tests.py --tap
+```
+
+## RPM
+
+The repository contains `helloworld-python-binding.spec`.
+
+The main package installs:
+
+```text
+/usr/redpesk/helloworld-python-binding/bin/helloworld-python-binding
+/usr/redpesk/helloworld-python-binding/lib/python/helloworld_python_binding/
+/usr/redpesk/helloworld-python-binding/.rpconfig/manifest.yml
+```
+
+The manifest uses a redpesk native application target because the Python
+implementation embeds/starts `libafb` itself rather than producing a loadable
+`.so` binding.
