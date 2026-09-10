@@ -1,14 +1,19 @@
 type: books
 books:
+
 -
     id: helloworld-python-binding-doc
     title: Helloworld Python binding
-    description: Python implementation of the redpesk helloworld AFB API
+    description: Python AFB service sample showcasing the basics of service development with afb-libpython in redpesk
     keywords:
     chapters:
-    - url: 1-Architecture.md
-      name: Architecture presentation
-    - url: 2-Installation.md
-      name: Installation Guide
-    - url: 3-Usage.md
-      name: Usage Guide
+    - url: 1-Overview.md
+      name: Overview
+    - url: 2-Build-and-installation.md
+      name: Build and installation
+    - url: 3-Configuration-and-usage.md
+      name: Configuration and usage
+    - url: 4-Api-reference.md
+      name: Api reference
+    - url: 5-Validation-and-testing.md
+      name: Validation and testing

@@ -10,79 +10,50 @@ from typing import Any, Optional
 
 import libafb
 
+from . import __version__
+
 API_NAME = "helloworld"
-VERSION = "2.0.0"
-SUM_ERROR = "parameter should be a JSON array of integers"
-HELLO_REPLY_MAX_BYTES = 99
 I64_MIN = -(2**63)
 I64_MAX = 2**63 - 1
 
 _verb_called_event = None
 
 
-def _json_compact(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
-
-
-def _afb_string(value: Any) -> str:
-    """Approximate AFB's predefined STRINGZ conversion used by the C sample."""
+def _format_hello_argument(value: Any) -> str:
+    """Return a readable textual representation for the ``hello`` argument."""
     if value is None or value == "null":
         return "world"
 
     if isinstance(value, str):
         return value
 
-    if isinstance(value, bool):
-        return "true" if value else "false"
-
-    if isinstance(value, int):
-        if not I64_MIN <= value <= I64_MAX:
-            raise OverflowError("Python int too large to convert to AFB signed 64-bit integer")
-        return str(value)
-
-    if isinstance(value, float):
-        # The AFB numeric-to-string conversion used by the reference test pads
-        # floating-point values to an 18-character field (e.g. 3.14).
-        return f"{value:18g}"
-
-    if isinstance(value, (dict, list)):
-        return _json_compact(value)
+    if isinstance(value, (bool, dict, list)):
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
     return str(value)
 
 
-def _truncate_utf8(value: str, max_bytes: int = HELLO_REPLY_MAX_BYTES) -> str:
-    encoded = value.encode("utf-8")
-    if len(encoded) <= max_bytes:
-        return value
-
-    encoded = encoded[:max_bytes]
-    while encoded:
-        try:
-            return encoded.decode("utf-8")
-        except UnicodeDecodeError as exc:
-            encoded = encoded[: exc.start]
-    return ""
-
-
 def make_hello_reply(args: tuple[Any, ...]) -> str:
-    who = "world" if not args else _afb_string(args[0])
-    return _truncate_utf8(f"Hello {who}!")
+    who = "world" if not args else _format_hello_argument(args[0])
+    return f"Hello {who}!"
 
 
 def sum_values(args: tuple[Any, ...]) -> int:
-    if len(args) != 1 or not isinstance(args[0], list):
-        raise ValueError(SUM_ERROR)
+    if len(args) != 1:
+        raise ValueError("sum expects exactly one argument")
+    if not isinstance(args[0], list):
+        raise ValueError("sum argument must be a JSON array of integers")
 
     total = 0
     for item in args[0]:
-        # json-c distinguishes booleans from integers; Python bool subclasses int.
+        # bool is a subclass of int in Python, but JSON booleans are not valid
+        # operands for the sum API.
         if isinstance(item, bool) or not isinstance(item, int):
-            raise ValueError(SUM_ERROR)
+            raise ValueError("sum array values must be integers")
         if not I64_MIN <= item <= I64_MAX:
-            raise ValueError(SUM_ERROR)
-        # Match the C binding's signed int64 accumulator and the Rust
-        # implementation's explicit wrapping_add().
+            raise ValueError("sum integer values must fit in the signed 64-bit range")
+        # Keep the API's signed 64-bit wrapping semantics while using Python's
+        # arbitrary-precision integers internally.
         total = ((total + item + 2**63) % 2**64) - 2**63
 
     return total
@@ -92,9 +63,9 @@ def _publish_verb_called(request: Any, verb: str) -> None:
     if _verb_called_event is None:
         raise RuntimeError("verb_called event is not initialized")
 
-    # afb-libpython does not expose the afb_req_context() helper used by the C
-    # sample. Ensuring the subscription before every push preserves the same
-    # externally visible per-session behaviour; AFB subscription is idempotent.
+    # Subscribe the caller before publishing. AFB subscriptions are idempotent,
+    # so this keeps the event handling simple without maintaining session state
+    # in the Python service.
     libafb.evtsubscribe(request, _verb_called_event)
     libafb.evtpush(_verb_called_event, verb)
 
@@ -108,9 +79,10 @@ def sum_cb(request: Any, *args: Any):
     _publish_verb_called(request, "sum")
     try:
         total = sum_values(args)
-    except ValueError:
-        libafb.error(request, SUM_ERROR)
-        return (-1, SUM_ERROR)
+    except ValueError as exc:
+        message = str(exc)
+        libafb.error(request, "%s", message)
+        return (-1, message)
     return (0, total)
 
 
@@ -151,7 +123,7 @@ def create_api(uri: Optional[str] = None) -> Any:
         "api": API_NAME,
         "class": "test",
         "info": "Hello world binding",
-        "version": VERSION,
+        "version": __version__,
         "verbose": 9,
         "export": "public",
         "control": api_control_cb,
@@ -194,7 +166,13 @@ def build_argument_parser() -> argparse.ArgumentParser:
         default=None,
         help="AFB verbosity level (0-9)",
     )
-    parser.add_argument("-v", action="count", default=0, dest="vcount")
+    parser.add_argument(
+        "-v",
+        action="count",
+        default=0,
+        dest="vcount",
+        help="increase AFB verbosity by one level (repeatable, default level: 2)",
+    )
     parser.add_argument("--rootdir", default=".")
     parser.add_argument(
         "--api-uri",
@@ -206,7 +184,11 @@ def build_argument_parser() -> argparse.ArgumentParser:
 
 def main(argv: Optional[list[str]] = None) -> int:
     options = build_argument_parser().parse_args(argv)
-    verbose = options.verbose if options.verbose is not None else min(9, 2 + options.vcount * 2)
+    verbose = (
+        options.verbose
+        if options.verbose is not None
+        else min(9, 2 + options.vcount)
+    )
 
     binder = create_binder(port=options.port, verbose=verbose, rootdir=options.rootdir)
     create_api(options.api_uri)

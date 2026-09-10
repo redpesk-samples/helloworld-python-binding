@@ -3,7 +3,8 @@ include:
   - 'https://raw.githubusercontent.com/redpesk-devtools/gitlab-ci-factory-templates/refs/heads/master/rp-cli-template-ci.yml'
 
 variables:
-  RP_VERBOSE: "true"
+  RP_VERBOSE: "true"  # just uncomment/comment this line to enable/disable verbose mode
+  #RP_DEBUG: "true"  # just uncomment/comment this line to enable/disable debugging mode
 
 stages:
   - lint

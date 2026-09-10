@@ -1,6 +1,7 @@
 %YAML 1.2
 ---
 # .rpconfig/manifest.yml documentation: https://docs.redpesk.bzh/docs/en/master/developer-guides/manifest.yml.html
+# This file is used by afb-app-manager when installing a packaged service, mainly to describe the native application and its provided API
 rp-manifest: 1
 id: helloworld-python-binding
 version: 2.0.0

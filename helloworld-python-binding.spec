@@ -36,24 +36,23 @@ Functional redtest package for the Python helloworld service.
 python3 -m compileall -q helloworld_python_binding
 
 %install
-install -d %{buildroot}%{appdir}/bin
-install -d %{buildroot}%{appdir}/lib/python/helloworld_python_binding
-install -d %{buildroot}%{appdir}/.rpconfig
+# Install the native application and Python package.
+install -Dm755 bin/helloworld-python-binding \
+  %{buildroot}%{appdir}/bin/helloworld-python-binding
+install -Dm644 helloworld_python_binding/__init__.py \
+  %{buildroot}%{appdir}/lib/python/helloworld_python_binding/__init__.py
+install -Dm644 helloworld_python_binding/__main__.py \
+  %{buildroot}%{appdir}/lib/python/helloworld_python_binding/__main__.py
+install -Dm644 helloworld_python_binding/binding.py \
+  %{buildroot}%{appdir}/lib/python/helloworld_python_binding/binding.py
+install -Dm644 rpconfig/manifest.yml \
+  %{buildroot}%{appdir}/.rpconfig/manifest.yml
 
-install -m 0755 bin/helloworld-python-binding \
-    %{buildroot}%{appdir}/bin/helloworld-python-binding
-install -m 0644 helloworld_python_binding/__init__.py \
-    %{buildroot}%{appdir}/lib/python/helloworld_python_binding/__init__.py
-install -m 0644 helloworld_python_binding/__main__.py \
-    %{buildroot}%{appdir}/lib/python/helloworld_python_binding/__main__.py
-install -m 0644 helloworld_python_binding/binding.py \
-    %{buildroot}%{appdir}/lib/python/helloworld_python_binding/binding.py
-install -m 0644 rpconfig/manifest.yml \
-    %{buildroot}%{appdir}/.rpconfig/manifest.yml
-
-install -d %{buildroot}%{redtest_dir}
-install -m 0755 redtest/run-redtest %{buildroot}%{redtest_dir}/run-redtest
-install -m 0644 tests/tests.py %{buildroot}%{redtest_dir}/tests.py
+# Install redtest scripts.
+install -Dm755 redtest/run-redtest \
+  %{buildroot}%{redtest_dir}/run-redtest
+install -Dm644 tests/tests.py \
+  %{buildroot}%{redtest_dir}/tests.py
 
 %files
 %defattr(-,root,root)

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "helloworld-python-binding"
-version = "2.0.0"
+dynamic = ["version"]
 description = "Python implementation of the redpesk helloworld AFB API"
 readme = "README.md"
 requires-python = ">=3.8"
@@ -19,3 +19,6 @@ helloworld-python-binding = "helloworld_python_binding.binding:main"
 
 [tool.setuptools]
 packages = ["helloworld_python_binding"]
+
+[tool.setuptools.dynamic]
+version = {attr = "helloworld_python_binding.__version__"}
