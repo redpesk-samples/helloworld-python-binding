@@ -40,11 +40,11 @@ python3 -m compileall -q helloworld_python_binding
 install -Dm755 bin/helloworld-python-binding \
   %{buildroot}%{appdir}/bin/helloworld-python-binding
 install -Dm644 helloworld_python_binding/__init__.py \
-  %{buildroot}%{appdir}/lib/python/helloworld_python_binding/__init__.py
+  %{buildroot}%{appdir}/lib/helloworld_python_binding/__init__.py
 install -Dm644 helloworld_python_binding/__main__.py \
-  %{buildroot}%{appdir}/lib/python/helloworld_python_binding/__main__.py
+  %{buildroot}%{appdir}/lib/helloworld_python_binding/__main__.py
 install -Dm644 helloworld_python_binding/binding.py \
-  %{buildroot}%{appdir}/lib/python/helloworld_python_binding/binding.py
+  %{buildroot}%{appdir}/lib/helloworld_python_binding/binding.py
 install -Dm644 rpconfig/manifest.yml \
   %{buildroot}%{appdir}/.rpconfig/manifest.yml
 

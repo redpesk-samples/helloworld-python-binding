@@ -14,6 +14,6 @@ books:
     - url: 3-Configuration-and-usage.md
       name: Configuration and usage
     - url: 4-Api-reference.md
-      name: Api reference
+      name: API reference
     - url: 5-Validation-and-testing.md
       name: Validation and testing

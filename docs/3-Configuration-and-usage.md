@@ -1,8 +1,24 @@
 # Configuration and usage
 
+## Run from sources
+
+No project-specific compilation is required. Clone the project and start the launcher directly:
+
+```bash
+git clone https://github.com/redpesk-samples/helloworld-python-binding.git
+cd helloworld-python-binding
+./bin/helloworld-python-binding -vvv
+```
+
+The service can also be started as a Python module:
+
+```bash
+python3 -m helloworld_python_binding -vvv
+```
+
 ## Runtime configuration
 
-`helloworld-python-binding` creates and starts its own `libafb` binder. The default HTTP/WebSocket port is `1234`.
+`helloworld-python-binding` creates and starts its own `libafb` binder when launched manually. For this development workflow, the default HTTP/WebSocket port is `1234`.
 
 The port can be selected with the command line:
 
@@ -19,70 +35,35 @@ export PORT=1234
 
 The default AFB verbosity level is `2`. Each `-v` increases it by one level, up to `9`; use `--verbose LEVEL` to select an exact level.
 
-When installed as a redpesk package, `.rpconfig/manifest.yml` declares a native application target and the provided `helloworld` API.
+When installed as a redpesk package, `manifest.yml` describes the packaged service and declares the `helloworld` API to the redpesk application framework. It is stored as `rpconfig/manifest.yml` in the sources and installed as `.rpconfig/manifest.yml` in the application directory.
 
 ## Run the installed service
 
-Start the packaged application with:
+Start the packaged redpesk application through the application framework:
 
 ```bash
-/usr/redpesk/helloworld-python-binding/bin/helloworld-python-binding --port 1234 -vvv
+afm-util start helloworld-python-binding
 ```
+
+The application framework starts the packaged service through the generated systemd unit. The transport used by that service is determined from the application configuration and is not guaranteed to be TCP on port `1234`; for example, it may use a Unix socket.
+
+Running the installed launcher directly is useful for development or debugging, but it bypasses the normal application-framework startup path and should not be used as the standard packaged-service workflow.
 
 ## Call the API
 
-Use `afb-client` from another terminal.
-
-Call `hello` without an argument:
+When the service is started manually from the source tree with the default port, use `afb-client` from another terminal:
 
 ```bash
 afb-client -H localhost:1234/api helloworld hello
 ```
 
-The reply contains:
+The `localhost:1234/api` endpoint applies only to the manually started development instance above. When the packaged application is started with `afm-util`, use the transport endpoint configured by the application framework instead.
 
-```text
-Hello world!
-```
+Calls to the application verbs also publish the `helloworld/verb_called` event. See the [API reference](./4-Api-reference.html) for the complete verb, request, reply and event contract.
 
-Call `hello` with a value:
+## API export URI
 
-```bash
-afb-client -H localhost:1234/api helloworld hello Python
-```
-
-The reply contains:
-
-```text
-Hello Python!
-```
-
-Call `sum` with a JSON array of integers:
-
-```bash
-afb-client -H localhost:1234/api helloworld sum '[1,2,3,4]'
-```
-
-The returned value is `10`.
-
-The complete request and response contract is described in the [Api reference](./4-Api-reference.html).
-
-## Events
-
-Calls to `hello` and `sum` subscribe the caller to `helloworld/verb_called` before publishing the event. AFB subscription is idempotent, so repeating the operation does not require additional session state in the Python service.
-
-For example, calling `hello` produces an event whose payload is the called verb name:
-
-```json
-{
-  "event": "helloworld/verb_called",
-  "data": "hello"
-}
-```
-
-## Native API URI
-
-The optional `--api-uri` argument exports the locally implemented API through a native AFB URI. For example:
+The optional `--api-uri` argument exports the locally implemented API through an AFB transport URI. For example:
 
 ```bash
 ./bin/helloworld-python-binding --api-uri 'tcp:*:32123/helloworld' -vvv

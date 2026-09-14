@@ -60,9 +60,6 @@ def sum_values(args: tuple[Any, ...]) -> int:
 
 
 def _publish_verb_called(request: Any, verb: str) -> None:
-    if _verb_called_event is None:
-        raise RuntimeError("verb_called event is not initialized")
-
     # Subscribe the caller before publishing. AFB subscriptions are idempotent,
     # so this keeps the event handling simple without maintaining session state
     # in the Python service.
@@ -177,7 +174,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--api-uri",
         default=None,
-        help="Optional native AFB API export URI (for example tcp:*:32123/helloworld)",
+        help="Optional AFB API export URI (for example tcp:*:32123/helloworld)",
     )
     return parser
 

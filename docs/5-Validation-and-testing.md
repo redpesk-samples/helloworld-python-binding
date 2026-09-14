@@ -1,5 +1,16 @@
 # Validation and testing
 
+## Check Python sources
+
+The Python files can be byte-compiled without starting the service:
+
+```bash
+python3 -m compileall -q helloworld_python_binding tests
+python3 -m py_compile bin/helloworld-python-binding
+```
+
+The repository lint helper performs these checks as part of `make lint`.
+
 ## Test strategy
 
 The project provides functional tests and a [redtest integration](https://docs.redpesk.bzh/docs/en/master/getting_started/docs/quickstart/2_applications-sources.html) for execution in redpesk validation workflows.
@@ -19,7 +30,9 @@ The tests cover:
 
 The functional tests require Python 3 and `afb-libpython`.
 
-On a redpesk SDK or compatible development system:
+First prepare the AFB development environment by following [Build framework on your computer](https://docs.redpesk.bzh/docs/en/master/redpesk-os/host-build/README.html).
+
+When using an RPM-based redpesk development environment, the Python dependencies can alternatively be installed with:
 
 ```bash
 sudo dnf install python3 afb-libpython

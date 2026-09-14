@@ -20,6 +20,8 @@ The sample demonstrates:
 
 Unlike the C sample, the Python implementation does not produce a loadable `.so` binding. The application starts `libafb` itself, creates the `helloworld` API and enters the AFB event loop.
 
+The `helloworld` API is exported through AFB transports to clients such as `afb-client` or `afb-binder`.
+
 ```text
                  +----------------------+
                  |      AFB client      |
@@ -29,7 +31,7 @@ Unlike the C sample, the Python implementation does not produce a loadable `.so`
                             | AFB API
                             v
                  +----------------------+
-                 |      libafb binder   |
+                 |     libafb-python    |
                  | started from Python  |
                  +----------+-----------+
                             |
@@ -40,6 +42,7 @@ Unlike the C sample, the Python implementation does not produce a loadable `.so`
                  +----------------------+
 ```
 
+The binding itself does not depend on external hardware. It can therefore be executed on a development host, in a redpesk development environment (like using the [localbuilder](https://docs.redpesk.bzh/docs/en/master/getting_started/local_builder_quickstart/docs/quickstart/0_quick-installation.html)), or on a redpesk target (QEMU, aarch64 or x86_64 [target](https://docs.redpesk.bzh/docs/en/master/download/boards/docs/boards/download-images.html)).
 
 ## Shared API contract
 
@@ -55,17 +58,17 @@ The C, Python and Rust samples expose the same public verbs and event, and keep 
 
 For example, the Python `hello` implementation uses Python-native value formatting and does not impose the fixed reply-size limit inherited from the C implementation. The `sum` verb keeps signed 64-bit validation and wrapping because that is part of the shared API contract.
 
-`info` is another intentional implementation difference: `afb-libpython` generates this verb automatically from the API metadata, so the Python service must not register a second explicit `info` callback.
+`info` is another intentional implementation difference: `afb-libpython` provides a default implementation of this verb from the API metadata, so the Python service does not need to register a second explicit `info` callback. The default implementation can still be overridden when custom behavior is required.
 
 ## Project layout
 
 The main project files are organized as follows:
 
 ```text
-bin/                              executable source-tree launcher
-helloworld_python_binding/        Python service package
+bin/                              launcher for running the service from sources
+helloworld_python_binding/        main Python source package
 rpconfig/manifest.yml             redpesk application manifest
-redtest/run-redtest               installed redtest entry point
+redtest/run-redtest               redtest entry point
 tests/                            functional tests and CI helpers
 docs/                             project documentation
 helloworld-python-binding.spec    RPM packaging

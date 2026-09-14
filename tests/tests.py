@@ -51,11 +51,9 @@ def _add_binding_import_path() -> None:
     override = os.environ.get("HELLOWORLD_PYTHON_BINDING")
     if override:
         appdir = Path(override).resolve().parents[1]
-        candidates.insert(0, appdir / "lib" / "python")
+        candidates.insert(0, appdir / "lib")
 
-    candidates.append(
-        Path("/usr/redpesk/helloworld-python-binding/lib/python")
-    )
+    candidates.append(Path("/usr/redpesk/helloworld-python-binding/lib"))
 
     for candidate in candidates:
         if (candidate / "helloworld_python_binding").is_dir():

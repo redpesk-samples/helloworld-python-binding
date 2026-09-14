@@ -1,4 +1,4 @@
-# Api reference
+# API reference
 
 ## API
 
@@ -88,7 +88,7 @@ The call publishes `helloworld/verb_called` with `sum` as payload before validat
 
 ## `info`
 
-`afb-libpython` generates the `info` verb automatically from the API and verb metadata.
+`afb-libpython` provides a default implementation of the `info` verb from the API and verb metadata.
 
 ### Request info
 
@@ -102,7 +102,7 @@ afb-client -H localhost:1234/api helloworld info
 
 The reply contains the generated API metadata and the descriptions of the registered `hello` and `sum` verbs.
 
-The Python implementation intentionally does not register an explicit `info` callback because `afb-libpython` already owns this verb.
+The Python implementation does not need to register an explicit `info` callback because `afb-libpython` already provides a default implementation. The default can still be overridden when custom behavior is required.
 
 ## Event reference
 

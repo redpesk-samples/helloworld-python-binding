@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 root = Path(__file__).resolve().parents[1]
-for candidate in (root / "lib" / "python", root):
+for candidate in (root / "lib", root):
     if (candidate / "helloworld_python_binding").is_dir():
         sys.path.insert(0, str(candidate))
         break
