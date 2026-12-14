@@ -13,7 +13,7 @@ The repository lint helper performs these checks as part of `make lint`.
 
 ## Test strategy
 
-The project provides functional tests and a [redtest integration](https://docs.redpesk.bzh/docs/en/master/getting_started/docs/quickstart/2_applications-sources.html) for execution in redpesk validation workflows.
+The project provides functional tests and a [redtest integration]({% chapter_link redtests-quickstart-doc.redtests-in-the-applications-sources %}) for execution in redpesk validation workflows.
 
 Each functional test runs in a fresh child process with its own AFB binder. The Python `helloworld` API is created directly in that binder, avoiding transport-specific differences from an intermediate API proxy.
 
@@ -30,7 +30,7 @@ The tests cover:
 
 The functional tests require Python 3 and `afb-libpython`.
 
-First prepare the AFB development environment by following [Build framework on your computer](https://docs.redpesk.bzh/docs/en/master/redpesk-os/host-build/README.html).
+First prepare the AFB development environment by following [Build framework on your computer]({% chapter_link host-build-doc.build-framework-on-your-computer %}).
 
 When using an RPM-based redpesk development environment, the Python dependencies can alternatively be installed with:
 
@@ -111,4 +111,4 @@ The redtest runner writes the TAP result to:
 
 The runner returns a failure status when the TAP report contains a `not ok` result, allowing it to be integrated into automated validation pipelines.
 
-Unlike the C sample, this Python RPM does not currently generate native code-coverage data. Consequently, the C project's `no_coverage` build condition is intentionally not duplicated here.
+Unlike the C example, this Python RPM does not currently generate native code-coverage data. Consequently, the C project's `no_coverage` build condition is intentionally not duplicated here.

@@ -10,7 +10,7 @@ helloworld
 
 It provides three verbs: `hello`, `sum` and `info`.
 
-For AFB API and request handling concepts, see the [AFB documentation](https://docs.redpesk.bzh/docs/en/master/redpesk-os/afb-binder/afb-overview.html).
+For AFB API and request handling concepts, see the [AFB documentation]({% chapter_link afb_binder.overview %}).
 
 ## `hello`
 
@@ -102,7 +102,7 @@ afb-client -H localhost:1234/api helloworld info
 
 The reply contains the generated API metadata and the descriptions of the registered `hello` and `sum` verbs.
 
-The Python implementation does not need to register an explicit `info` callback because `afb-libpython` already provides a default implementation. The default can still be overridden when custom behavior is required.
+The Python implementation does not need to register an explicit `info` callback because `afb-libpython` already provides a default implementation. The default can still be overridden when custom behaviour is required.
 
 ## Event reference
 

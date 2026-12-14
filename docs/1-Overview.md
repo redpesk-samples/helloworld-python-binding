@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`helloworld-python-binding` is a minimal [AFB](https://docs.redpesk.bzh/docs/en/master/redpesk-os/afb-binder/afb-overview.html) service implemented with [`afb-libpython`](https://github.com/redpesk-common/afb-libpython).
+`helloworld-python-binding` is a minimal [AFB]({% chapter_link afb_binder.overview %}) service implemented with [`afb-libpython`](https://github.com/redpesk-common/afb-libpython).
 
 The project mirrors the public API of `helloworld-binding` and `helloworld-rust-binding` while showing how the same service can be implemented directly in Python.
 
@@ -42,7 +42,7 @@ The `helloworld` API is exported through AFB transports to clients such as `afb-
                  +----------------------+
 ```
 
-The binding itself does not depend on external hardware. It can therefore be executed on a development host, in a redpesk development environment (like using the [localbuilder](https://docs.redpesk.bzh/docs/en/master/getting_started/local_builder_quickstart/docs/quickstart/0_quick-installation.html)), or on a redpesk target (QEMU, aarch64 or x86_64 [target](https://docs.redpesk.bzh/docs/en/master/download/boards/docs/boards/download-images.html)).
+The binding itself does not depend on external hardware. It can therefore be executed on a development host, in a redpesk development environment (like using the [local builder]({% chapter_link local-builder-quickstart-doc.installation-and-setup %})), or on a redpesk target (QEMU, aarch64 or x86_64 [target]({% chapter_link hardware-support-doc.download-images %})).
 
 ## Shared API contract
 
@@ -58,7 +58,7 @@ The C, Python and Rust samples expose the same public verbs and event, and keep 
 
 For example, the Python `hello` implementation uses Python-native value formatting and does not impose the fixed reply-size limit inherited from the C implementation. The `sum` verb keeps signed 64-bit validation and wrapping because that is part of the shared API contract.
 
-`info` is another intentional implementation difference: `afb-libpython` provides a default implementation of this verb from the API metadata, so the Python service does not need to register a second explicit `info` callback. The default implementation can still be overridden when custom behavior is required.
+`info` is another intentional implementation difference: `afb-libpython` provides a default implementation of this verb from the API metadata, so the Python service does not need to register a second explicit `info` callback. The default implementation can still be overridden when custom behaviour is required.
 
 ## Project layout
 

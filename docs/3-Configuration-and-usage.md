@@ -59,7 +59,7 @@ afb-client -H localhost:1234/api helloworld hello
 
 The `localhost:1234/api` endpoint applies only to the manually started development instance above. When the packaged application is started with `afm-util`, use the transport endpoint configured by the application framework instead.
 
-Calls to the application verbs also publish the `helloworld/verb_called` event. See the [API reference](./4-Api-reference.html) for the complete verb, request, reply and event contract.
+Calls to the application verbs also publish the `helloworld/verb_called` event. See the [API reference]({% chapter_link helloworld-python-binding-doc.api-reference %}) for the complete verb, request, reply and event contract.
 
 ## API export URI
 
@@ -75,8 +75,8 @@ Without this option, the API is created directly in the local binder.
 
 The same RPM can be installed on a compatible redpesk target. Target provisioning and package deployment are platform-level operations and are intentionally not duplicated here:
 
-- [Application deployment](https://docs.redpesk.bzh/docs/en/master/getting_started/docs/deployment.html)
-- [Booting a redpesk image with QEMU](https://docs.redpesk.bzh/docs/en/master/download/boards/docs/boards/qemu.html)
+- [Application deployment]({% chapter_link application-deployment.how-to-deploy-an-application %})
+- [Booting a redpesk image with QEMU]({% chapter_link boards-virtual-doc.qemu %})
 
 ## Troubleshooting
 
